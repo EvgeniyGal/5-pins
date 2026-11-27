@@ -1,68 +1,39 @@
 /*
- * Button + buzzer
- * ---------------
- * Button on P3_2 plays a short tone on the buzzer (P3_3)
- * and logs press/release counts on Serial.
+ * Potentiometer on Serial Monitor
+ * -------------------------------
+ * Reads the pot wiper on Nanit port 10 pin 2 (P10_2)
+ * and prints the value only when it changes.
  *
- * Wiring (Nanit port 3):
- *   P3_2 -> button -> GND        (internal pull-up)
- *   P3_3 -> piezo buzzer (+)
- *   GND  -> piezo buzzer (-)
+ * Wiring:
+ *   Pot outer pin  -> GND
+ *   Pot outer pin  -> +5V
+ *   Pot center     -> P10_2
  *
  * Open PlatformIO Serial Monitor at 9600 baud.
  */
 
 #include <NanitLib.h>
 
-const uint8_t BUTTON_PIN = P3_2;
-const uint8_t BUZZER_PIN = P3_3;
+const int pot = P10_2;
 
-// Short click beep
-const unsigned int BEEP_FREQ_HZ = 1000;
-const unsigned long BEEP_MS = 150;
-
-void playClickSound() {
-  tone(BUZZER_PIN, BEEP_FREQ_HZ, BEEP_MS);
-}
+// Ignore tiny ADC noise so the monitor is not flooded
+const int CHANGE_THRESHOLD = 5;
 
 void setup() {
   Nanit_Base_Start();
-
-  Serial.begin(NANIT_SERIAL_SPEED);
-  while (!Serial) {
-    ; // wait for USB serial
-  }
-
-  pinMode(BUTTON_PIN, INPUT_PULLUP);
-  pinMode(BUZZER_PIN, OUTPUT);
-  digitalWrite(BUZZER_PIN, LOW);
-
-  Serial.println(F("Button+buzzer ready (P3_2 button, P3_3 buzzer)"));
-  Serial.println(F("Press the button..."));
+  pinMode(pot, INPUT);
+  Serial.begin(9600);
 }
 
 void loop() {
-  static bool lastPressed = false;
-  static unsigned long pressCount = 0;
-  static unsigned long releaseCount = 0;
+  static int lastValue = -1;
 
-  // INPUT_PULLUP: pressed when pin is LOW
-  const bool pressed = (digitalRead(BUTTON_PIN) == LOW);
+  const int potValue = analogRead(pot);
 
-  if (pressed != lastPressed) {
-    lastPressed = pressed;
-
-    if (pressed) {
-      pressCount++;
-      playClickSound();
-      Serial.print(F("Button: PRESSED #"));
-      Serial.println(pressCount);
-    } else {
-      releaseCount++;
-      Serial.print(F("Button: RELEASED #"));
-      Serial.println(releaseCount);
-    }
+  if (lastValue < 0 || abs(potValue - lastValue) >= CHANGE_THRESHOLD) {
+    lastValue = potValue;
+    Serial.println(potValue);
   }
 
-  delay(20); // simple debounce
+  delay(100);
 }
