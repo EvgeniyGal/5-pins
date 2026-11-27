@@ -4,11 +4,11 @@
  * Reads a button on Nanit port 3 pin 3 (P3_3)
  * and prints PRESSED / RELEASED over Serial.
  *
- * Wiring (external pull-down):
- *   GND -> resistor -> P3_3
- *   P3_3 -> button -> +5V
+ * Wiring (internal pull-up):
+ *   P3_3 -> one side of button
+ *   GND  -> other side of button
  *
- * Pressed = HIGH, released = LOW.
+ * Pressed = LOW, released = HIGH.
  * Open PlatformIO Serial Monitor at 9600 baud.
  */
 
@@ -24,10 +24,10 @@ void setup() {
     ; // wait for USB serial (Mega with native USB adapters)
   }
 
-  // External pull-down resistor: do not enable internal pull-up
-  pinMode(BUTTON_PIN, INPUT);
+  // Internal pull-up: pressed = LOW (button to GND)
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
 
-  Serial.println(F("Button monitor ready (P3_3)"));
+  Serial.println(F("Button monitor ready (P3_3, internal pull-up)"));
   Serial.println(F("Press the button..."));
 }
 
@@ -36,8 +36,8 @@ void loop() {
   static unsigned long pressCount = 0;
   static unsigned long releaseCount = 0;
 
-  // Pull-down: pressed when pin is HIGH
-  const bool pressed = (digitalRead(BUTTON_PIN) == HIGH);
+  // INPUT_PULLUP: pressed when pin is LOW
+  const bool pressed = (digitalRead(BUTTON_PIN) == LOW);
 
   if (pressed != lastPressed) {
     lastPressed = pressed;
