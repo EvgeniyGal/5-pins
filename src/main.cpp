@@ -1,18 +1,47 @@
-#include <Arduino.h>
+/*
+ * Button state on Serial Monitor
+ * ------------------------------
+ * Reads a button on Nanit port 3 pin 3 (P3_3)
+ * and prints PRESSED / RELEASED over Serial.
+ *
+ * Wiring (external pull-down):
+ *   GND -> resistor -> P3_3
+ *   P3_3 -> button -> +5V
+ *
+ * Pressed = HIGH, released = LOW.
+ * Open PlatformIO Serial Monitor at 9600 baud.
+ */
 
-// put function declarations here:
-int myFunction(int, int);
+#include <NanitLib.h>
+
+const uint8_t BUTTON_PIN = P3_3;
 
 void setup() {
-  // put your setup code here, to run once:
-  int result = myFunction(2, 3);
+  Nanit_Base_Start();
+
+  Serial.begin(NANIT_SERIAL_SPEED);
+  while (!Serial) {
+    ; // wait for USB serial (Mega with native USB adapters)
+  }
+
+  // External pull-down resistor: do not enable internal pull-up
+  pinMode(BUTTON_PIN, INPUT);
+
+  Serial.println(F("Button monitor ready (P3_3)"));
+  Serial.println(F("Press the button..."));
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
-}
+  static bool lastPressed = false;
 
-// put function definitions here:
-int myFunction(int x, int y) {
-  return x + y;
+  // Pull-down: pressed when pin is HIGH
+  const bool pressed = (digitalRead(BUTTON_PIN) == HIGH);
+
+  if (pressed != lastPressed) {
+    lastPressed = pressed;
+    Serial.print(F("Button: "));
+    Serial.println(pressed ? F("PRESSED") : F("RELEASED"));
+  }
+
+  delay(20); // simple debounce
 }
