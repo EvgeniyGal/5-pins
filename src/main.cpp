@@ -33,14 +33,24 @@ void setup() {
 
 void loop() {
   static bool lastPressed = false;
+  static unsigned long pressCount = 0;
+  static unsigned long releaseCount = 0;
 
   // Pull-down: pressed when pin is HIGH
   const bool pressed = (digitalRead(BUTTON_PIN) == HIGH);
 
   if (pressed != lastPressed) {
     lastPressed = pressed;
-    Serial.print(F("Button: "));
-    Serial.println(pressed ? F("PRESSED") : F("RELEASED"));
+
+    if (pressed) {
+      pressCount++;
+      Serial.print(F("Button: PRESSED #"));
+      Serial.println(pressCount);
+    } else {
+      releaseCount++;
+      Serial.print(F("Button: RELEASED #"));
+      Serial.println(releaseCount);
+    }
   }
 
   delay(20); // simple debounce
