@@ -1,33 +1,43 @@
 /*
- * Button state on Serial Monitor
- * ------------------------------
- * Reads a button on Nanit port 3 pin 3 (P3_3)
- * and prints PRESSED / RELEASED over Serial.
+ * Button + buzzer
+ * ---------------
+ * Button on P3_2 plays a short tone on the buzzer (P3_3)
+ * and logs press/release counts on Serial.
  *
- * Wiring (internal pull-up):
- *   P3_3 -> one side of button
- *   GND  -> other side of button
+ * Wiring (Nanit port 3):
+ *   P3_2 -> button -> GND        (internal pull-up)
+ *   P3_3 -> piezo buzzer (+)
+ *   GND  -> piezo buzzer (-)
  *
- * Pressed = LOW, released = HIGH.
  * Open PlatformIO Serial Monitor at 9600 baud.
  */
 
 #include <NanitLib.h>
 
-const uint8_t BUTTON_PIN = P3_3;
+const uint8_t BUTTON_PIN = P3_2;
+const uint8_t BUZZER_PIN = P3_3;
+
+// Short click beep
+const unsigned int BEEP_FREQ_HZ = 1000;
+const unsigned long BEEP_MS = 150;
+
+void playClickSound() {
+  tone(BUZZER_PIN, BEEP_FREQ_HZ, BEEP_MS);
+}
 
 void setup() {
   Nanit_Base_Start();
 
   Serial.begin(NANIT_SERIAL_SPEED);
   while (!Serial) {
-    ; // wait for USB serial (Mega with native USB adapters)
+    ; // wait for USB serial
   }
 
-  // Internal pull-up: pressed = LOW (button to GND)
   pinMode(BUTTON_PIN, INPUT_PULLUP);
+  pinMode(BUZZER_PIN, OUTPUT);
+  digitalWrite(BUZZER_PIN, LOW);
 
-  Serial.println(F("Button monitor ready (P3_3, internal pull-up)"));
+  Serial.println(F("Button+buzzer ready (P3_2 button, P3_3 buzzer)"));
   Serial.println(F("Press the button..."));
 }
 
@@ -44,6 +54,7 @@ void loop() {
 
     if (pressed) {
       pressCount++;
+      playClickSound();
       Serial.print(F("Button: PRESSED #"));
       Serial.println(pressCount);
     } else {
